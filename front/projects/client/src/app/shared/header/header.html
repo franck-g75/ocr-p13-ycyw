@@ -1,0 +1,43 @@
+<div class="centred_content_no_margin">
+    <div class="long_top_bar_desktop">
+        <div class="top_bar_desktop">
+        
+            <div class="offcanvas offcanvas-end" tabindex="-1" id="navbarOffcanvasLg" aria-labelledby="offcanvasNavbarLabel">
+                <div class="offcanvas-body">
+                    <ul class="justify-content-end header">
+
+                        <li>
+                            <a routerLink="startpage">
+                                <mat-icon id="home" aria-label="accueil" aria-hidden="false" aria-disabled="false">home<span>accueil</span></mat-icon>
+                            </a>
+                        </li>
+                        
+                        <li>
+                            <a routerLink="msgsync" >
+                                <mat-icon id="link">link<span>salon de discussion</span></mat-icon>
+                            </a>
+                        </li>
+                        <li>
+                            <a routerLink="msgasync">
+                                <mat-icon id="mail_outline" routerLink="me" >mail_outline<span>messagerie</span></mat-icon>
+                            </a>
+                        </li>
+                        <li>
+                            <a routerLink="me">
+                                <mat-icon id="account">account_circle<span>votre compte</span></mat-icon>
+                            </a>
+                        </li>   
+                        
+                        <li>
+                            <a (click)="disconnect()">
+                                <mat-icon id="power" >power_settings_new<span>se déconnecter</span></mat-icon>
+                            </a>
+                        </li>
+                    
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

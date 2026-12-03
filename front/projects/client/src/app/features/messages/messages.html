@@ -1,0 +1,35 @@
+<h1>Chattez avec le support</h1>
+<div id="formulaire">
+  <div class="form_box">
+      <mat-card >
+        <form [formGroup]="addForm" >
+            <mat-card-content>
+                <div class="centred_content_no_margin">
+                <mat-form-field appearance="outline" class="form_text_box" >
+                    <mat-label>message</mat-label>
+                    <input  matInput formControlName="msg">
+                    <div class="centred_content_no_margin error">{{ showClientTitleValidationError() }}</div>
+                </mat-form-field>
+                </div>
+            
+                <div class="centred_content_no_margin">
+                    <button type="button" (click)="submit();" class="btn btn-primary-custom" >Send Test Message</button>
+                </div>
+            
+            </mat-card-content>
+        </form>
+      </mat-card> 
+  </div>
+
+</div>
+
+<div id="messages">
+
+  <h2>Received messages</h2>
+  <ul>
+    @for(mymsg of (mymsg$|async); track mymsg.timestamp){
+        <li>{{mymsg.timestamp}} : {{mymsg.text}}</li>
+    }
+  </ul>
+
+</div>

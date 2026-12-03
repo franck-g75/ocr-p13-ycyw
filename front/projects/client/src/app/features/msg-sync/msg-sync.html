@@ -1,0 +1,56 @@
+<h1>Discutez avec le support ...</h1>
+<div id="formulaire">
+  <div class="form_box">
+      <mat-card >
+        <form [formGroup]="addForm" >
+            <mat-card-content>
+                <div class="centred_content_no_margin">
+                    <button type="button" (click)="connect();" class="mat-bg-primary-container mat-corner-md btnConnect" >Connecter</button>
+                    <button type="button" (click)="disconnect();" class="mat-bg-error-container mat-corner-md btnDiconnect" >Disconnect</button>
+                </div> 
+                <div class="centred_content_no_margin">
+                    <button type="button" (click)="subscribe();" class="mat-bg-primary-container mat-corner-md btnConnect" >Souscrire</button>
+                    <button type="button" (click)="unsubscribe();" class="mat-bg-error-container mat-corner-md btnDiconnect" >Déssouscrire</button>
+                </div> 
+                <div class="centred_content_no_margin">
+                 
+                  <mat-form-field appearance="outline" class="form_text_box" >
+                      <mat-label>message</mat-label>
+                      <input  matInput formControlName="msg">
+                      <div class="centred_content_no_margin mat-text-error">{{ showClientMessageValidationError() }}</div>
+                  </mat-form-field>
+
+                </div>
+
+                <div class="centred_content_no_margin">
+                    <button type="button" (click)="envoyer();" class="mat-bg-primary mat-corner-md btnEnvoyer" >Envoyer ...</button>
+                </div>
+            
+            </mat-card-content>
+            @if(onError) {
+              <div class="centred_content_no_margin error">An error occurred !</div>
+            }
+        </form>
+      </mat-card> 
+  </div>
+
+</div>
+
+<div id="messages">
+
+  <h2>Received messages</h2>
+  <ul>
+    @for(mymsg of (mymsg$|async); track mymsg.timestamp){
+      @if(mymsg.type=='JOIN'){
+        <li>{{mymsg.timestamp}} : Bienvenue -> {{mymsg.username}} !!</li>
+      } @else {
+        @if(mymsg.type=='LEAVE'){
+          <li>{{mymsg.timestamp}} : Aurevoir -> {{mymsg.username}}, à bientôt !!</li>
+        } @else {
+          <li>{{mymsg.timestamp}} : {{mymsg.username}} -> {{mymsg.text}}</li>
+        }
+      }    
+    }
+  </ul>
+
+</div>

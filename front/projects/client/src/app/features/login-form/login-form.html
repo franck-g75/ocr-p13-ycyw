@@ -1,0 +1,53 @@
+<div class="centred_content_no_margin">
+<div id="login_page">
+    
+    <div class="left_arrow">
+        <button mat-icon-button (click)="back()">
+            <mat-icon>arrow_back</mat-icon>
+        </button>
+    </div>
+
+
+    <div class="form_box">
+    <mat-card>
+        
+        <h1>{{labels.loginSeConnecterTitre}}</h1>
+        
+        <div class="centred_content_no_margin">
+        <form [formGroup]="myLoginForm" >
+            
+            <mat-card-content>
+                <div>
+                <mat-form-field appearance="outline" class="form_text_box" >
+                    <mat-label>{{labels.loginNomUtilisateurOuEmail}}</mat-label>
+                    <input matInput formControlName="str">
+                </mat-form-field>
+                </div>
+                <div>
+                <mat-form-field appearance="outline" class="form_text_box" >
+                    <mat-label>{{labels.loginMotDePasse}}</mat-label>
+                    <input matInput [type]="hide ? 'password' : 'text'" formControlName="pwd">
+                    <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="'Hide password'" [attr.aria-pressed]="hide">
+                        <mat-icon>{{hide ? 'visibility_off' : 'visibility'}}</mat-icon>
+                    </button>
+                </mat-form-field>
+                </div>
+            </mat-card-content>
+
+            <div class="login-bottom">
+                           
+                <div class="login-box mat-text-error">{{ this.showServerErrorMessage() }}</div>
+
+                <div class="login-box">
+                    <button type="button" class="btn btn-primary-custom" (click)="submit();">{{labels.loginSeConnecterBouton}}</button>
+                </div>
+            
+            </div>
+        </form>
+        </div>
+
+    </mat-card>
+    
+    </div>
+</div>    
+</div>
