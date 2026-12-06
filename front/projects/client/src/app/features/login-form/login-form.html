@@ -34,15 +34,21 @@
                 </div>
             </mat-card-content>
 
-            <div class="login-bottom">
-                           
-                <div class="login-box mat-text-error">{{ this.showServerErrorMessage() }}</div>
-
+            <div class="centred_content_no_margin">
+            
                 <div class="login-box">
-                    <button type="button" class="btn btn-primary-custom" (click)="submit();">{{labels.loginSeConnecterBouton}}</button>
+                    <button type="button" class="mat-bg-primary mat-corner-md btnConnect" (click)="submit();">{{labels.loginSeConnecterBouton}}</button>
                 </div>
             
             </div>
+
+            @if(onError) {
+                <div class="centred_content_no_margin">
+                    
+                    <div class="centred_content_no_margin mat-text-error">{{ showServerErrorMessage() }}</div>
+                    
+                </div>
+            }
         </form>
         </div>
 

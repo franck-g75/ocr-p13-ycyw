@@ -4,31 +4,34 @@
       <mat-card >
         <form [formGroup]="addForm" >
             <mat-card-content>
+
                 <div class="centred_content_no_margin">
-                    <button type="button" (click)="connect();" class="mat-bg-primary-container mat-corner-md btnConnect" >Connecter</button>
-                    <button type="button" (click)="disconnect();" class="mat-bg-error-container mat-corner-md btnDiconnect" >Disconnect</button>
-                </div> 
+                    <button type="button" (click)="connectsubscribe();" class="mat-bg-primary-container mat-corner-md btnConnect" [disabled]="!btnConnectEnabled">Connecter</button>
+                    <button type="button" (click)="unsubscribedisconnect();" class="mat-bg-error-container mat-corner-md btnDiconnect" [disabled]="!btnDisconnectEnabled">Déconnecter</button>
+                </div>
                 <div class="centred_content_no_margin">
-                    <button type="button" (click)="subscribe();" class="mat-bg-primary-container mat-corner-md btnConnect" >Souscrire</button>
-                    <button type="button" (click)="unsubscribe();" class="mat-bg-error-container mat-corner-md btnDiconnect" >Déssouscrire</button>
-                </div> 
-                <div class="centred_content_no_margin">
-                 
-                  <mat-form-field appearance="outline" class="form_text_box" >
-                      <mat-label>message</mat-label>
-                      <input  matInput formControlName="msg">
-                      <div class="centred_content_no_margin mat-text-error">{{ showClientMessageValidationError() }}</div>
+                
+                  <mat-form-field appearance="fill"  class="form_text_box" >
+                      <mat-label>message + [ Entrée ] </mat-label>
+                      <input #monInput type="text" maxlength="30" matInput formControlName="msg" >
                   </mat-form-field>
 
                 </div>
 
                 <div class="centred_content_no_margin">
-                    <button type="button" (click)="envoyer();" class="mat-bg-primary mat-corner-md btnEnvoyer" >Envoyer ...</button>
+                    <button type="submit" 
+                        (click)="envoyer();" 
+                        class="mat-bg-primary mat-corner-md btnEnvoyer"
+                        hidden="true" >Envoyer ...
+                    </button>
                 </div>
             
             </mat-card-content>
-            @if(onError) {
-              <div class="centred_content_no_margin error">An error occurred !</div>
+            @if(onEmptyMessageError) {
+              <div class="centred_content_no_margin mat-text-error">{{ showEmptyClientMessageValidationError() }}</div>
+            }
+            @if(onUnconnectedClientError) {
+              <div class="centred_content_no_margin mat-text-error">{{ showUnconnectedClientErrorMessage() }}</div>
             }
         </form>
       </mat-card> 
@@ -38,8 +41,8 @@
 
 <div id="messages">
 
-  <h2>Received messages</h2>
-  <ul>
+  <h2>{{theUsername}}{{ showListMessage() }}</h2>
+  <ul id="ul">
     @for(mymsg of (mymsg$|async); track mymsg.timestamp){
       @if(mymsg.type=='JOIN'){
         <li>{{mymsg.timestamp}} : Bienvenue -> {{mymsg.username}} !!</li>
@@ -49,7 +52,7 @@
         } @else {
           <li>{{mymsg.timestamp}} : {{mymsg.username}} -> {{mymsg.text}}</li>
         }
-      }    
+      }
     }
   </ul>
 

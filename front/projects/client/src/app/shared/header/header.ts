@@ -27,32 +27,9 @@ export class Header {
     router.events.subscribe((val)=> {
       
       if (val instanceof NavigationEnd){
+        
         this.colored_account_icon = "account_circle_me";
-        /*
-        switch(val.url){
-          case '/subscription' :
-            myLog.debug("Header " + val.url + " must not show right part");
-          break;
-          case '/login' :
-            myLog.debug("Header " + val.url + " must not show right part");
-          break;
-          case '/msgAsync' :
-            myLog.debug("Header " + val.url + " ???? ");
-            this.colored_header_article_link = "inactive_link";
-            this.colored_header_theme_link = "active_link";
-          break;
-          case '/msgSync' :
-            myLog.debug("Header " + val.url + " ??? ");
-            this.colored_header_article_link = "active_link";
-            this.colored_header_theme_link = "inactive_link";
-          break;
-          case '/me' :
-            myLog.debug("Header " + val.url + " must show right part");
-            this.colored_header_article_link = "inactive_link";
-            this.colored_header_theme_link = "inactive_link";
-          break;
-        }
-        */
+        
       }
     })
   }

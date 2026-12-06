@@ -1,5 +1,5 @@
 import { AsyncPipe, formatDate } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ElementRef, viewChild } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -8,10 +8,11 @@ import { MatInputModule } from '@angular/material/input';
 import { Client } from '@stomp/stompjs';
 import { BehaviorSubject } from 'rxjs';
 
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { SessionInfo } from '../../core/models/session-info.interface';
 import { MyLoggingService } from '../../core/services/logging.services';
-import { MyMessage } from '../../my-message';
+import { MyMessage } from '../../core/models/my-message.interface';
+import { environment } from '../../../environments/environment';
+
 
 @Component({
   imports: [FormsModule,ReactiveFormsModule,MatButtonModule, MatCardModule, MatInputModule, MatIconModule, AsyncPipe],
@@ -21,28 +22,37 @@ import { MyMessage } from '../../my-message';
 })
 
 export class MsgSync {
-
-  constructor(
-    //private rxStompService: RxStompService, 
-    private formBuilder: FormBuilder,
-    private matSnackBar: MatSnackBar,
-    private myLog: MyLoggingService
-  ) { 
-    this.client = new Client({brokerURL:'ws://localhost:8080/ws', reconnectDelay:5000});
-  }
-
-  private client: Client | null = null;
   
-  public onError: boolean = false;
+  private client: Client;
   private logPrefix: String = "msg-sync ";
-  public addForm!: FormGroup;
+  private user: string | null = localStorage.getItem('theSession');
+  private sessionInfo: SessionInfo = JSON.parse(this.user!);
 
   private mymsg: MyMessage[] = [];
   private mymsgSubject = new BehaviorSubject<MyMessage[]>([]);
+
+  public onEmptyMessageError: boolean = false;
+  public onUnconnectedClientError: boolean = false;
+  
+  public addForm!: FormGroup;
+
+  public monInput = viewChild<ElementRef<HTMLInputElement>>('monInput');
+
   public mymsg$ = this.mymsgSubject.asObservable();
   
-  
-  //page initialisation
+  public btnConnectEnabled: boolean = true;
+  public btnDisconnectEnabled: boolean = false;
+  public btnSendEnabled: boolean = false;
+
+  public theUsername = this.sessionInfo.username;
+
+  constructor(
+    private formBuilder: FormBuilder,
+    private myLog: MyLoggingService
+  ) { 
+    this.client = new Client({brokerURL:environment.socket_url, reconnectDelay:5000});
+  }
+
   ngOnInit() {
 
     this.myLog.info(this.logPrefix + "ngOnInit() ");
@@ -52,124 +62,160 @@ export class MsgSync {
   
   private initForm(): void {
     this.myLog.info(this.logPrefix + "initForm() ");
+    this.btnConnectEnabled=true;
+    this.btnDisconnectEnabled=false;
+    this.btnSendEnabled=false;
     this.addForm = this.formBuilder.group({
         msg: ['',
-          [Validators.required, Validators.maxLength(30)]
+          [Validators.maxLength(30)]
         ]
       });
+    
   }
 
+
+  public showListMessage(){
+    if (this.mymsg.length>0){
+      return ", Vous avez reçu des messages !!";
+    } else {
+      return ", pas encore de message reçus."
+    }
+  }
+  public showEmptyClientMessageValidationError(){
+    return "Erreur : message vide ...";
+  }
   
-  public connect(): void {
-    if (!this.client?.active) {
-      this.client?.activate();
-    }
+  public showUnconnectedClientErrorMessage(){
+    return "Erreur : vous n'êtes pas connecté";
   }
 
-  public disconnect(): void {
-    if (this.client?.active) {
-      this.client.deactivate();
+  public connectsubscribe(): void {
+    this.myLog.info(this.logPrefix + "connectsubscribe() ...");
+    
+    if (!this.client.active) {//if client not active to avoid multiple connection loops 
+      this.client.activate();
+    
+      this.onUnconnectedClientError = false;
+
+      this.client.onConnect = (frame) => {
+        this.myLog.info(this.logPrefix + "Connected to broker, session ID: ", frame.headers['session']);
+        if( !this.mymsgSubject) {
+          this.mymsgSubject = new BehaviorSubject<MyMessage[]>([]);
+          this.mymsg$ = this.mymsgSubject.asObservable();
+          this.mymsg = [];
+        }
+        this.subscribe();
+      };
     }
+    this.onEmptyMessageError = false
+    this.btnConnectEnabled=false;
+    this.btnDisconnectEnabled=true;  
+    this.addForm.get('msg')!.reset();
+    this.monInput()?.nativeElement.focus();
   }
 
+  public unsubscribedisconnect(): void {
+    this.myLog.info(this.logPrefix + "unsubscribedisconnect() ...");
+
+    this.sendMsg('','LEAVE');
+
+    //in the callback of subscribe there is some code to deactivate the client
+
+  }
 
 
   ngOnDestroy() {
 
     this.myLog.info(this.logPrefix + "ngOnDestroy()");
 
-    this.closeObs();
-
-  }
-  
-  closeObs(){
-    this.myLog.info(this.logPrefix + "closeObs()");
     if (this.mymsgSubject) {
       this.mymsgSubject.next(this.mymsg);
       this.mymsgSubject.complete();
     }
-    //if (this.topicSubscription) this.topicSubscription.unsubscribe();
-    //if (this.topicSubscription) this.topicSubscription.unsubscribe();
-    //this.topicSubscription?.remove(this.topicSubscription);
-    //this.topicSubscription = null;
-  }
 
+  }
+  
   envoyer(){
 
     this.myLog.info(this.logPrefix + "Envoyer()");
 
-    if (this.addForm.valid){
-      this.sendMsg(this.addForm.get('msg')!.value,'CHAT');
+    if ( this.client.active){
+
+      this.onUnconnectedClientError = false;
+
+      if (this.addForm.get('msg')!.value == null){
+        this.myLog.info(this.logPrefix + "vide...");
+        this.onEmptyMessageError = true;
+      } else {
+        this.sendMsg(this.addForm.get('msg')!.value,'CHAT');
+        this.onEmptyMessageError = false;
+      }
+      
     } else {
-      this.matSnackBar.open("Une erreur est survenue...", 'Close', { duration: 10000 });
+      this.onUnconnectedClientError = true;
     }
+    
+    this.addForm.get('msg')!.reset();
+    
   }
 
   public subscribe(){
     this.myLog.info(this.logPrefix + "subscribe()");
 
-    if (this.client) { //not null
+    const callback = (message: { body: string; }) => {
+      console.log("Received message:", message.body);
+      this.myLog.info(this.logPrefix + "RECEPTION DE " + message.body);
 
-      const callback = (message: { body: string; }) => {
-        console.log("Received message:", message.body);
-        this.myLog.info(this.logPrefix + "RECEPTION DE " + message.body);
+      let msg = JSON.parse(message.body) as MyMessage;
 
-        let msg = JSON.parse(message.body) as MyMessage;
+      if (typeof msg === "object" && msg !== null && "username" in msg && "text" in msg && "timestamp" in msg && "type" in msg) {
 
-        if (typeof msg === "object" && msg !== null && "username" in msg && "text" in msg && "timestamp" in msg && "type" in msg) {
-          this.mymsg.push({ username: msg.username, text: msg.text, timestamp: msg.timestamp, type: msg.type });
-        } else {
-          this.myLog.info(this.logPrefix + "Error converting entry to MyMessage");
-        }
-
-        this.mymsgSubject.next(this.mymsg);
-      };
-
-      // Auto-generated subscription ID
-      this.client.subscribe("/topic/demo", callback);
-      this.sendMsg('','JOIN');
-
-    } else {
-      this.myLog.info(this.logPrefix + "Error client null");
-    }
-
-  }
-
-  public unsubscribe(){
-    this.myLog.info(this.logPrefix + "disconnect()");
-    this.sendMsg('','LEAVE');
-    setTimeout(() => {
-      this.closeObs();
-    }, 2000);
-  }
-
-  public showClientMessageValidationError(){
-    const msgControl = this.addForm.get('msg');
-    if (msgControl?.touched && !msgControl?.valid) {
-      if (msgControl?.errors ? msgControl.errors['required'] : false){
-        return "le message est obligatoire";
-      } else if (msgControl?.errors ? msgControl.errors['maxlength'] : false){
-        return "message trop long";
+        this.mymsg.push({ username: msg.username, text: msg.text, timestamp: msg.timestamp, type: msg.type });
+        
       } else {
-        return "";
+        this.myLog.info(this.logPrefix + "Error converting entry to MyMessage");
       }
-    } else {
-      return "";
-    }
+
+      //this.logMyMsg();
+
+      this.mymsgSubject.next(this.mymsg);
+      
+      if (msg.type=="LEAVE" && msg.username==this.sessionInfo?.username){
+
+        this.myLog.info(this.logPrefix + "RECEIVING LEAVE MESSAGE");
+        
+        if (this.client.active) {
+          this.client.deactivate();
+        }
+        this.btnConnectEnabled=true;
+        this.btnDisconnectEnabled=false;
+      }
+    };
+
+    this.client.subscribe(environment.socket_path, callback);
+    this.sendMsg('','JOIN');
+
   }
-  
-  //send a message to serveur
+
+  logMyMsg(): void{
+    this.mymsg.forEach((item) => {
+      this.myLog.info(this.logPrefix + " LOG " + item.timestamp + ", " + item.username + ", " + item.text + ", " + item.type);
+    });
+  }
+
   private sendMsg(msg:string,typeMsg:string){
-    let user: string | null = localStorage.getItem('theSession');
-    let sessionInfo: SessionInfo = JSON.parse(user!);
-    this.myLog.info(this.logPrefix + "EMISSION DE sendMsg(" + msg + "," + typeMsg + ") et username:" + sessionInfo?.username);
+    
+    this.myLog.info(this.logPrefix + "EMISSION DE sendMsg(" + msg + "," + typeMsg + ") et username:" + this.sessionInfo?.username);
+
     let mymsg = {
-        username: sessionInfo?.username,
+        username: this.sessionInfo?.username,
         text: msg,
         timestamp: formatDate(new Date(),'yyyy-MM-dd HH:mm:ss', 'en-US'),
         type: typeMsg
       }
-    this.client?.publish({ destination: '/topic/demo', body: JSON.stringify(mymsg) });
+
+    this.client.publish({ destination: environment.socket_path, body: JSON.stringify(mymsg) });
+    
   }
 
 }

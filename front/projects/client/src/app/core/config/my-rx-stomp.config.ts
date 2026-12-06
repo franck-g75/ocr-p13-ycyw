@@ -3,7 +3,7 @@ import { RxStompConfig } from '@stomp/rx-stomp';
 
 export const myRxStompConfig: RxStompConfig = {
   // Which server?  
-  brokerURL: 'ws://localhost:8080/ws',
+  //brokerURL: 'ws://localhost:8080/ws',
 
   // Headers (typical keys: login, passcode, host)
   

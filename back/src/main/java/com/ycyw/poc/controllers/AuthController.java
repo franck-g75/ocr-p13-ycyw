@@ -52,19 +52,4 @@ public class AuthController {
         
     }
 
-    /**
-     * Create user function : create a user if login and email doesn't exist in database.
-     * @param userInfoDto contain id=0, login, username and password to create the user
-     * @return a MyResponseBody 201 USER_CREATION_SUCCESS with email and username or a badRequest response INVALID_INPUT or INVALID_USERNAME or INVALID_EMAIL if exception found
-     */
-    @PostMapping("/register")
-    public ResponseEntity<MyResponseDto> createUser(@Valid @RequestBody MyRequestUserInfoDto userInfoDto){
-        log.info("creating user... " + userInfoDto.getUsername());
-        
-        return ResponseEntity.status(ResponseCode.USER_CREATION_SUCCESS.getHttpStatus()).body(
-            this.authService.register(userInfoDto)
-        );
-
-    }
-
 }

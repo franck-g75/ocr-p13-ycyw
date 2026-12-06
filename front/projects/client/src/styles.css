@@ -60,7 +60,9 @@ html, body {
   height: 100%;
   width: 100%;
   margin: 0; 
+
   background-color: var(--mat-sys-surface-container-lowest);
+ 
 }
 
 hr {
@@ -68,7 +70,7 @@ hr {
 }
 
 h1{
-  margin: 20px;
+  margin: 10px;
   text-align: center;
   font-weight: 600;
 }
@@ -520,15 +522,15 @@ textarea {
 
 .btnDiconnect{
   padding: 16px;
-  margin: 20px;
+  margin: 5px;
 }
 .btnConnect{
   padding: 16px;
-  margin: 20px;
+  margin: 5px;
 }
 .btnEnvoyer{
   padding: 16px;
-  margin: 20px;
+  margin: 5px;
 }
 #sendcomment{
   transform: scale(2) rotate(-30deg);
@@ -541,14 +543,14 @@ textarea {
 
 
 /*PAGES*/
-
 .page{
   display: block;
   flex-direction: column;
-  width: var(--page-width);
-  height: var(--page-height);
+  width: 100%;
+  height: 100%;
   justify-content: center;
   align-items: center;
+  margin: 0;
 }
 
 /*-------------------- LANDING ------------------------*/
@@ -572,7 +574,7 @@ textarea {
 
 .landing-bottom {
   display: flex;
-  justify-content: space-between; 
+  justify-content: center; 
   align-items: center;
   width: 85%;
 }
@@ -593,13 +595,11 @@ textarea {
   height: var(--page-desktop-height);
   display: flex;
   justify-content: center; 
-  border-bottom: 1px solid var(--border-color);
-  border-right: 1px solid var(--border-color);
-  border-left: 1px solid var(--border-color);
+  
+  /*border: 1px solid black;*/
+  
   position: relative;
 }
-
-
 
 .login-bottom {
   flex-direction: column;
@@ -609,14 +609,18 @@ textarea {
   height: 85%;
   justify-content: center; 
   align-items: center;
+  border: 1px solid black;
 }
+
 .login-box {
   display: flex;
-  width: 85%;
+  margin: 25px;
+  width: 100%;
   height: 85%;
   justify-content: center; 
   align-items: center;
 }
+
 ul.header{
   display: flex;
   gap: 16px; /* espace entre les éléments */
@@ -624,6 +628,7 @@ ul.header{
   padding: 0;
   margin: 0;
 }
+
 /*--------------------------ME-----------------------*/
 
 #me_page{
@@ -639,6 +644,9 @@ ul.header{
   display: block;
 }
 
+.error{
+  color: red;
+}
 /*----------------------DISPLAY-:-topic-&-article-----------------------------*/
 /*
 #display_page{

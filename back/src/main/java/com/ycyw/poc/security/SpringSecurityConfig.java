@@ -29,11 +29,11 @@ public class SpringSecurityConfig {
     @Bean
     @Order(1)
     public SecurityFilterChain h2SecurityFilterChain(HttpSecurity http) throws Exception {
-        String[] approvalsPath = { "/h2-console/**" };
+        String[] approvalsPath = { "/h2/**" };
         return http 
             .securityMatcher(approvalsPath)
             .authorizeHttpRequests( (auth) -> auth.anyRequest().permitAll() )
-            .csrf((csrf) -> csrf.ignoringRequestMatchers( "/h2-console/**" )) 	//site with no CSRF protection only on these endpoint
+            .csrf((csrf) -> csrf.ignoringRequestMatchers( "/h2/**" )) 	//site with no CSRF protection only on these endpoint
     	   	.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))                    //to emable h2 console 
             .build();
         }
@@ -47,19 +47,14 @@ public class SpringSecurityConfig {
     @Bean
     @Order(2)
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        String[] approvalsPath = { "/api/auth/login","/api/auth/register" };
+        String[] approvalsPath = { "/api/auth/login" };
         //System.out.println("entering the SecurityChainFilter");
         return http
             .securityMatcher(approvalsPath)
-            .csrf((csrf) -> csrf.ignoringRequestMatchers( "/api/auth/login","/api/auth/register" )) 	//site with no CSRF protection only on these endpoint
+            .csrf((csrf) -> csrf.ignoringRequestMatchers( "/api/auth/login" )) 	//site with no CSRF protection only on these endpoint
             .oauth2ResourceServer((oauth2) -> oauth2.jwt(Customizer.withDefaults()))				            //token OAuth2 filter
             .authorizeHttpRequests((auth) -> auth
-
-                //.requestMatchers(HttpMethod.GET,  "/api/post/user","/api/post/**", "/api/topic/user", "/api/topic", "/api/comment/**").authenticated()
-                //.requestMatchers(HttpMethod.POST, "/api/users/subscribe/topic/**", "/api/users/unsubscribe/topic/**", "/api/post", "/api/comment/**").authenticated()
-                //.requestMatchers(HttpMethod.PUT,  "/api/users").authenticated()
-
-                .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register").permitAll() 
+                .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll() 
             )
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // the sessions are stateless sessions
             .exceptionHandling((exceptions) -> exceptions											      // popups //found on gitHub https://github.com/spring-projects/spring-security-samples

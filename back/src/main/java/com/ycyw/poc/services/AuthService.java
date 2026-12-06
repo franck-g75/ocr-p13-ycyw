@@ -16,7 +16,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.ycyw.poc.dto.MyRequestLoginDto;
-import com.ycyw.poc.dto.MyRequestUserInfoDto;
 import com.ycyw.poc.dto.MyResponseDto;
 import com.ycyw.poc.dto.ResponseCode;
 import com.ycyw.poc.exception.CustomException;
@@ -32,7 +31,7 @@ import lombok.extern.log4j.Log4j2;
 public class AuthService {
 
     private final UserInfoService userInfoService;
-    private final PasswordEncoder passwordEncoder;
+    
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
 
@@ -50,7 +49,7 @@ public class AuthService {
         JwtService jwtService 
         ) {
         this.userInfoService = userInfoService;
-        this.passwordEncoder = passwordEncoder;
+        
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
     }
@@ -104,35 +103,5 @@ public class AuthService {
         }
     }
 
-    public MyResponseDto register(MyRequestUserInfoDto userInfoDto){
-
-        try{
-          UserInfo user = new UserInfo();
-
-          if (userInfoDto.getId()==0) user.setId(null);
-          user.setEmail(userInfoDto.getEmail());
-          user.setUsername(userInfoDto.getUsername());
-          user.setPwd(passwordEncoder.encode(userInfoDto.getPwd()));
-
-          this.userInfoService.create(user);
-
-          Map<String, Object> infos = new HashMap<>();
-          infos.put("email", user.getEmail());
-          infos.put("username", user.getUsername());
-        
-          MyResponseDto myResponse = new MyResponseDto(
-                ResponseCode.USER_CREATION_SUCCESS.getMessage(), 
-                ResponseCode.USER_CREATION_SUCCESS.getCode(),
-                infos
-            );
-          
-          return myResponse;
-          
-        } catch (Exception e){
-          log.error("create user exception : " + e.getMessage());
-          throw e;
-        }
-
-    }
 
 }

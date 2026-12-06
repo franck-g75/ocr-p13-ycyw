@@ -2,7 +2,7 @@ import {Injectable} from '@angular/core';
 import * as SockJS from 'sockjs-client';
 import * as Stomp from '@stomp/stompjs';
 import {Subject} from "rxjs";
-import {MyMessage} from "../../my-message";
+import {MyMessage} from "../models/my-message.interface";
 //import {Greeting} from "../../greeting";
 
 @Injectable({ 

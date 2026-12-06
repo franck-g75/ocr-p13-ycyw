@@ -9,7 +9,7 @@ import { Message } from '@stomp/stompjs';
 import { BehaviorSubject, Subscription } from 'rxjs';
 
 import { RxStompService } from '../../core/services/rx-stomp.service';
-import { MyMessage } from '../../my-message';
+import { MyMessage } from '../../core/models/my-message.interface';
 
 @Component({
   imports: [FormsModule,ReactiveFormsModule,MatButtonModule, MatCardModule, MatInputModule, MatIconModule, AsyncPipe],

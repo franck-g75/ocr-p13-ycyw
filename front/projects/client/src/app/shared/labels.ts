@@ -15,7 +15,8 @@ export const LOGIN_LABELS = {
     loginNomUtilisateurOuEmail: "E-mail ou nom d'utilisateur",
     loginMotDePasse: "Mot de passe",
     loginSeConnecterBouton: "Se connecter",
-    loginError: "Les informations de connexion sont erronées !"
+    loginError: "Les informations de connexion sont erronées !",
+    MandatoryUsername: "La saisie du login est obligatoire !"
 };
 export const HEADER_LABELS = {
     headerSeDeconnecter: "Se déconnecter",

@@ -6,11 +6,9 @@ import { MyLoggingService } from './core/services/logging.services';
 import { SessionService } from './core/services/session.service';
 import { Header } from './shared/header/header'
 
-
 import localeFr from '@angular/common/locales/fr';
 
 registerLocaleData(localeFr, 'fr');
-
 
 @Component({
   imports: [RouterOutlet, Header],
@@ -27,7 +25,7 @@ export class App {
       
       if (val instanceof NavigationEnd){
         
-        if ((val.url == '/landing') || (val.url == '/')){
+        if ((val.url == '/login') || (val.url == '/landing') || (val.url == '/')){
           myLog.debug("APP " + val.url + " must not show header");
           this.showHeader = false;
         } else {
