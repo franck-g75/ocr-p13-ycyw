@@ -8,9 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ycyw.poc.dto.MyRequestLoginDto;
-import com.ycyw.poc.dto.MyRequestUserInfoDto;
 import com.ycyw.poc.dto.MyResponseDto;
-import com.ycyw.poc.dto.ResponseCode;
 import com.ycyw.poc.services.AuthService;
 
 import jakarta.validation.Valid;

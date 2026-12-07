@@ -8,10 +8,10 @@ import { MatInputModule } from '@angular/material/input';
 import { Client } from '@stomp/stompjs';
 import { BehaviorSubject } from 'rxjs';
 
+import { environment } from '../../../environments/environment';
+import { MyMessage } from '../../core/models/my-message.interface';
 import { SessionInfo } from '../../core/models/session-info.interface';
 import { MyLoggingService } from '../../core/services/logging.services';
-import { MyMessage } from '../../core/models/my-message.interface';
-import { environment } from '../../../environments/environment';
 
 
 @Component({
@@ -99,11 +99,6 @@ export class MsgSync {
 
       this.client.onConnect = (frame) => {
         this.myLog.info(this.logPrefix + "Connected to broker, session ID: ", frame.headers['session']);
-        if( !this.mymsgSubject) {
-          this.mymsgSubject = new BehaviorSubject<MyMessage[]>([]);
-          this.mymsg$ = this.mymsgSubject.asObservable();
-          this.mymsg = [];
-        }
         this.subscribe();
       };
     }
