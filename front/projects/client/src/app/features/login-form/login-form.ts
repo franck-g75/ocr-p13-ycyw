@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatIconButton } from '@angular/material/button';
 import { MatFormField } from '@angular/material/form-field';
@@ -33,7 +33,7 @@ export class LoginForm implements OnInit{
   labels = LOGIN_LABELS;
   labels_generic = GENERIC_LABELS;
 
-  private serverErrorMessage!: String;
+  private serverErrorMessage!: string;
   private serverEmailErrorMessage!: string;
   private serverPwdErrorMessage!: string;
   private serverUsernameErrorMessage!: string;
@@ -66,7 +66,8 @@ export class LoginForm implements OnInit{
     private router: Router,
     private matSnackBar: MatSnackBar,
     private formBuilder: FormBuilder,
-    private authService: AuthService
+    private authService: AuthService,
+    private cdr: ChangeDetectorRef
   ){ 
     
    }
@@ -93,110 +94,16 @@ export class LoginForm implements OnInit{
       },
       error : (error: HttpErrorResponse) => {
         
-        this.serverError(error);
         this.myLog.info(this.logPrefix + "error ici : " + JSON.stringify(error).toString());
         this.onError = true;
-        
+        this.serverError(error);
+
       }
     })
 
   }
-  /*
-  public showServerErrorMessage(){
-    this.myLog.info(this.logPrefix + "showServerErrorMessage()..");
-    return this.serverErrorMessage!==null ? this.serverErrorMessage : 'rien';
-  }
-
-  public serverError(error : HttpErrorResponse): void {
-      
-      
-      
-      
-      
-
-      this.serverErrorMessage = "";
-      
-      if (error.error!==null){
-      
-        const backEndResponseData = error.error.data as BackEndValidationErrors;
-
-        if (backEndResponseData!==null && backEndResponseData!==undefined){
-          
-            this.myLog.error(`Backend returned 1 ${error.error.message}`);
-            this.serverErrorMessage = error.error.message;
-          
-          } else {//error.error.data==null
-
-            this.myLog.error(`Backend returned 2 ${error.status}  ${error.message} `);
-            this.serverErrorMessage =  error.message;
-            //this.showServerErrorMessage(); //computed signal
-
-          }
-      } else {//error.error==null
-
-        this.myLog.error(`Backend returned 3 ${error.status}  ${error.message} `);
-        this.serverErrorMessage =  error.status + "  " + ((error.status==500) ? this.labels_generic.TryAgainLater : "") ;
-        
-      }
-    }
-
-*/
-
-
-  /*
-  public showClientEmailValidationError(): string {
-    const emailControl = this.myLoginForm.get('email');
-    if ( !emailControl?.valid) {
-      if (emailControl?.errors?emailControl.errors['required']:false){
-        return this.labels_sign.MandatoryEmail;
-      } else if (emailControl?.errors ? emailControl.errors['minlength'] : false){
-        return this.labels_sign.EmailMinLength;
-      } else if (emailControl?.errors ? emailControl.errors['maxlength'] : false){
-        return this.labels_sign.EmailMaxLength;
-      } else if (emailControl?.errors ? emailControl.errors['email'] : false){
-        return this.labels_sign.EmailValidator;
-      } else {
-        return "";
-      }
-    } else {
-      return "";
-    }
-  }
-  */
- /*
-  public showClientUsernameValidationError(){
-    const usernameControl = this.myLoginForm.get('username');
-    if ( !usernameControl?.valid ) {
-      if (usernameControl?.errors?usernameControl.errors['required']:false){
-        return this.labels.MandatoryUsername;
-      } else {
-        return "";
-      }
-    } else {
-      return "";
-    }
-  }
-    */
-/*
-  public showClientPwdValidationError(){
-    const pwdControl = this.mySignUpForm.get('pwd');
-    if (!pwdControl?.valid) {
-      if (pwdControl?.errors?pwdControl.errors['required']:false){
-        return this.labels_sign.MandatoryPwd;
-      } else if (pwdControl?.errors ? pwdControl.errors['minlength'] : false){
-        return this.labels_sign.PwdMinLength;
-      } else if (pwdControl?.errors ? pwdControl.errors['maxlength'] : false){
-        return this.labels_sign.PwdMaxLength;
-      } else if (this.pwdValidator()!==null){
-        return this.labels_sign.PwdValidator;
-      } else {
-        return "";
-      }
-    } else {
-      return "";
-    }
-  }
-*/
+  
+  // error management
 
   public showServerEmailValidationError(): string {
     return this.serverEmailErrorMessage!==undefined ? this.serverEmailErrorMessage : '';
@@ -208,8 +115,8 @@ export class LoginForm implements OnInit{
     return this.serverUsernameErrorMessage!==undefined ? this.serverUsernameErrorMessage : '';
   }
 
-  public showServerErrorMessage(){
-    return this.serverErrorMessage!==null ? this.serverErrorMessage : '';
+  public showServerErrorMessage(): string {
+    return this.serverErrorMessage!==undefined ? this.serverErrorMessage : '';
   }
 
   public serverError(error : HttpErrorResponse): void {
@@ -238,17 +145,18 @@ export class LoginForm implements OnInit{
             
         } else { //error.error.data is null
 
-          this.myLog.error(`Backend returned ${error.status}  ${error.message} ${error.error.code}  ${error.error.message}`);
+          this.myLog.error(`Backend returned error.error.data is null ${error.status}  ${error.message} ${error.error.code}  ${error.error.message}`);
           this.serverErrorMessage =  error.error.message;// status + " " + error.statusText + "  " + error.error.code;// + "  " + error.error.message ;
 
         }
     } else { //error.error is null
 
-      this.myLog.error(`Backend returned ${error.status}  ${error.message} `);
+      this.myLog.error(`Backend returned error.error is null ${error.status}  ${error.message} `);
       this.serverErrorMessage =  error.status + "  " + ((error.status===500) ? this.labels_generic.TryAgainLater : "") ;
      
     }
 
+    this.cdr.markForCheck(); //to refresh the component.
   }
 
   private exitPage(message: string): void {
