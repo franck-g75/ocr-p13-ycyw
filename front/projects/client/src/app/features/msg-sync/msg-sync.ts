@@ -12,6 +12,7 @@ import { environment } from '../../../environments/environment';
 import { MyMessage } from '../../core/models/my-message.interface';
 import { SessionInfo } from '../../core/models/session-info.interface';
 import { MyLoggingService } from '../../core/services/logging.services';
+import { SessionService } from '../../core/services/session.service';
 
 
 @Component({
@@ -25,8 +26,9 @@ export class MsgSync {
   
   private client: Client;
   private logPrefix: String = "msg-sync ";
-  private user: string | null = localStorage.getItem('theSession');
-  private sessionInfo: SessionInfo = JSON.parse(this.user!);
+  
+  //private user: string | null = localStorage.getItem('theSession');
+  //private sessionInfo: SessionInfo = JSON.parse(this.user!);
 
   private mymsg: MyMessage[] = [];
   private mymsgSubject = new BehaviorSubject<MyMessage[]>([]);
@@ -44,12 +46,17 @@ export class MsgSync {
   public btnDisconnectEnabled: boolean = false;
   public btnSendEnabled: boolean = false;
 
-  public theUsername = this.sessionInfo.username;
+  //public theUsername = this.sessionInfo.username;
+
+  public myUserName: string|null = '';
 
   constructor(
     private formBuilder: FormBuilder,
-    private myLog: MyLoggingService
+    private myLog: MyLoggingService,
+    private mySessionService: SessionService
   ) { 
+    const tok = mySessionService.getToken()?mySessionService.getToken()!:'';
+    this.myUserName = mySessionService.decodeUsername(tok);
     this.client = new Client({brokerURL:environment.socket_url, reconnectDelay:5000});
   }
 
@@ -175,7 +182,7 @@ export class MsgSync {
 
       this.mymsgSubject.next(this.mymsg);
       
-      if (msg.type=="LEAVE" && msg.username==this.sessionInfo?.username){
+      if (msg.type=="LEAVE" && msg.username==this.myUserName){
 
         this.myLog.info(this.logPrefix + "RECEIVING LEAVE MESSAGE");
         
@@ -200,10 +207,10 @@ export class MsgSync {
 
   private sendMsg(msg:string,typeMsg:string){
     
-    this.myLog.info(this.logPrefix + "EMISSION DE sendMsg(" + msg + "," + typeMsg + ") et username:" + this.sessionInfo?.username);
+    this.myLog.info(this.logPrefix + "EMISSION DE sendMsg(" + msg + "," + typeMsg + ") et username:" + this.myUserName);
 
     let mymsg = {
-        username: this.sessionInfo?.username,
+        username: this.myUserName,
         text: msg,
         timestamp: formatDate(new Date(),'yyyy-MM-dd HH:mm:ss', 'en-US'),
         type: typeMsg

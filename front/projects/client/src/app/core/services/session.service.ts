@@ -2,12 +2,10 @@ import { Injectable, signal } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { SessionInfo } from '../models/session-info.interface';
 import { UserInfo } from '../models/user-info.interface';
+import { jwtDecode } from 'jwt-decode';
 
 @Injectable({  providedIn: 'root'  })
 export class SessionService {
-
-  //if localStorage has something : currentSession contain the user object         
-  currentSession = signal<String | null>(localStorage.getItem('theSession'));
 
   public isLogged = false;
   public user: UserInfo | undefined;
@@ -21,10 +19,6 @@ export class SessionService {
   
   public logIn(user: SessionInfo): void {
     
-    let theSession: string = JSON.stringify(user);
-    localStorage.setItem('theSession',theSession);//store the user in localStorage
-    this.currentSession.set( theSession ); //store for the application
-
     localStorage.setItem('token', user.token);// store the token in browser
 
     this.sessionInformation = user;
@@ -33,8 +27,9 @@ export class SessionService {
   }
 
   public logOut(): void {
+
     localStorage.removeItem('token');
-    localStorage.removeItem('theSession');
+    
     this.sessionInformation = undefined;
     this.isLogged = false;
     this.next();
@@ -57,6 +52,14 @@ export class SessionService {
     }
 
     return true; //token will be verified by the Back End 
+  }
+
+  public decodeUsername(token: string): string | null {
+    console.log(token);
+    const decoded = jwtDecode<JwtPayload>(token);
+    console.log("DECODED = " + decoded.sub + decoded.exp );
+    return decoded.sub ?? null;
+
   }
 
   

@@ -41,7 +41,7 @@
 
 <div id="messages">
 
-  <h2>{{theUsername}}{{ showListMessage() }}</h2>
+  <h2>{{myUserName}}{{ showListMessage() }}</h2>
   <ul id="ul">
     @for(mymsg of (mymsg$|async); track mymsg.timestamp){
       @if(mymsg.type=='JOIN'){
